@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "235993198792",
+    "firebase_url": "https://kandang-pintar-35c59-default-rtdb.firebaseio.com",
+    "project_id": "kandang-pintar-35c59",
+    "storage_bucket": "kandang-pintar-35c59.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:235993198792:android:b794ea1cf32eabe6efb5fd",
+        "android_client_info": {
+          "package_name": "com.example.smart_farm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNhmwPIirYcR059JooLiZU862906ih8pQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:235993198792:android:6b5c27ad226f6c11efb5fd",
+        "android_client_info": {
+          "package_name": "com.skripsi.kandang_pintar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNhmwPIirYcR059JooLiZU862906ih8pQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
