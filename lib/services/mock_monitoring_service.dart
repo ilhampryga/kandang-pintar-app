@@ -16,6 +16,10 @@ class MockMonitoringService {
       fanSpeedRpm: 72,
       lampuMenyala: true,
       timestamp: DateTime.now(),
+      batteryVoltage: 11.5,
+      batteryCurrent: -10.5,
+      solarCurrent: 120.0,
+      solarVoltage: 14.2,
     );
   }
 
@@ -28,3 +32,4 @@ class MockMonitoringService {
     );
   }
 }
+

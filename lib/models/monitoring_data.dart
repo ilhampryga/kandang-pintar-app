@@ -10,6 +10,10 @@ class MonitoringData {
   final int fanSpeedRpm;
   final bool lampuMenyala;
   final DateTime timestamp;
+  final double batteryVoltage;
+  final double batteryCurrent;
+  final double solarCurrent;
+  final double solarVoltage;
 
   const MonitoringData({
     required this.suhu,
@@ -23,12 +27,17 @@ class MonitoringData {
     required this.fanSpeedRpm,
     required this.lampuMenyala,
     required this.timestamp,
+    required this.batteryVoltage,
+    required this.batteryCurrent,
+    required this.solarCurrent,
+    required this.solarVoltage,
   });
 
       factory MonitoringData.empty() => MonitoringData(
         suhu: 0, kelembapan: 0, amonia: 0, kapasitasTandon: 0,
         apiAman: true, fireStatus: 'Aman', kipasMenyala: false,
         kecepatanKipas: '-', fanSpeedRpm: 0, lampuMenyala: false, timestamp: DateTime.now(),
+        batteryVoltage: 0, batteryCurrent: 0, solarCurrent: 0, solarVoltage: 0,
       );
 }
 

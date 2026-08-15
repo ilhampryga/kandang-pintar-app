@@ -62,6 +62,10 @@ class FirebaseService {
       fanSpeedRpm: fanSpeed,
       lampuMenyala: lampuStatus,
       timestamp: DateTime.tryParse(s['timestamp']?.toString() ?? '') ?? DateTime.now(),
+      batteryVoltage: _d(s['battery_voltage_v']),
+      batteryCurrent: _d(s['battery_current_ma']),
+      solarCurrent: _d(s['solar_current_ma']),
+      solarVoltage: _d(s['solar_voltage_v']),
     );
   }
 

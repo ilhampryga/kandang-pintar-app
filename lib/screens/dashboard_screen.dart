@@ -356,7 +356,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   const SizedBox(height: 12),
-                  _buildGreeting(),
+                  _buildGreeting(data),
                   const SizedBox(height: 16),
 
                   // ── Alert Banner ──
@@ -502,22 +502,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildGreeting() => Column(
+  String _getGreetingText() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) return 'Selamat Pagi !';
+    if (hour < 15) return 'Selamat Siang !';
+    if (hour < 18) return 'Selamat Sore !';
+    return 'Selamat Malam !';
+  }
+
+  Widget _buildGreeting(MonitoringData data) {
+    // Menggunakan batas waktu 1 menit (60 detik) untuk realtime
+    final bool isConnected = DateTime.now().difference(data.timestamp).abs().inSeconds <= 60;
+
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Selamat Pagi !',
-              style: TextStyle(
+          Text(_getGreetingText(),
+              style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary)),
           const SizedBox(height: 10),
           Row(children: [
-            _pill(Icons.circle, AppColors.statusNormal, 'Kandang Aktif'),
-            const SizedBox(width: 8),
-            _pill(Icons.wifi_rounded, const Color(0xFF1976D2), 'Terhubung'),
+            _pill(
+              isConnected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+              isConnected ? const Color(0xFF1976D2) : AppColors.statusWarning,
+              isConnected ? 'Terhubung' : 'Terputus',
+            ),
           ]),
         ],
       );
+  }
 
   Widget _pill(IconData icon, Color color, String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -605,7 +620,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ]),
     );
   }
-  Widget _buildSensorGrid(MonitoringData data) => Column(children: [
+  Widget _buildSensorGrid(MonitoringData data) {
+    final double batteryPercentage = ((data.batteryVoltage - 10) / (12 - 10)) * 100;
+    final int clampedBattery = batteryPercentage.clamp(0.0, 100.0).toInt();
+
+    return Column(children: [
         Row(children: [
           Expanded(
             child: MetricCard(
@@ -616,8 +635,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               iconColor: const Color.fromARGB(255, 119, 214, 31),
               statusLabel: _suhuLabel(data.suhu),
               statusType: _suhuStatus(data.suhu),
-              changeLabel: 'realtime',
-              isUp: data.suhu > 27,
             ),
           ),
           const SizedBox(width: 12),
@@ -630,8 +647,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               iconColor: const Color(0xFF42A5F5),
               statusLabel: _kelembapanLabel(data.kelembapan),
               statusType: _kelembapanStatus(data.kelembapan),
-              changeLabel: 'realtime',
-              isUp: data.kelembapan > 60,
             ),
           ),
         ]),
@@ -646,8 +661,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               iconColor: AppColors.statusWarning,
               statusLabel: _amoniaLabel(data.amonia),
               statusType: _amoniaStatus(data.amonia),
-              changeLabel: 'realtime',
-              isUp: data.amonia >= 15,
             ),
           ),
           const SizedBox(width: 12),
@@ -660,8 +673,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               iconColor: const Color(0xFF1976D2),
               statusLabel: _tandonLabel(data.kapasitasTandon),
               statusType: _tandonStatus(data.kapasitasTandon),
-              changeLabel: 'realtime',
-              isUp: false,
               extraWidget: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
@@ -678,7 +689,61 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: MetricCard(
+              title: 'Kapasitas Baterai',
+              value: clampedBattery.toString(),
+              unit: '%',
+              icon: Icons.battery_charging_full_rounded,
+              iconColor: const Color(0xFF4CAF50),
+              statusLabel: clampedBattery > 20 ? 'Aman' : 'Lemah',
+              statusType: clampedBattery > 20 ? StatusChipType.normal : StatusChipType.warning,
+              extraWidget: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${data.batteryVoltage.toStringAsFixed(1)}V • ${data.batteryCurrent.toStringAsFixed(1)}mA',
+                    style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: clampedBattery / 100,
+                      backgroundColor: const Color(0xFFC8E6C9),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        clampedBattery > 20
+                            ? const Color(0xFF4CAF50)
+                            : AppColors.statusWarning,
+                      ),
+                      minHeight: 7,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: MetricCard(
+              title: 'Arus Panel Surya',
+              value: data.solarCurrent.toStringAsFixed(1),
+              unit: 'mA',
+              icon: Icons.solar_power_rounded,
+              iconColor: const Color(0xFFFF9800),
+              statusLabel: data.solarCurrent > 0 ? 'Mengisi' : 'Standby',
+              statusType: data.solarCurrent > 0 ? StatusChipType.normal : StatusChipType.info,
+              extraWidget: Text(
+                '${data.solarVoltage.toStringAsFixed(1)}V • ${data.solarCurrent.toStringAsFixed(1)}mA',
+                style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ]),
       ]);
+  }
 
   Widget _buildApiCard(MonitoringData data) => InfoCard(
         title: 'Peringatan Kebakaran',
