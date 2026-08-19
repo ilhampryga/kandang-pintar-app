@@ -511,7 +511,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildGreeting(MonitoringData data) {
-    // Menggunakan batas waktu 1 menit (60 detik) untuk realtime
     final bool isConnected = DateTime.now().difference(data.timestamp).abs().inSeconds <= 60;
 
     return Column(
@@ -621,7 +620,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
   Widget _buildSensorGrid(MonitoringData data) {
-    final double batteryPercentage = ((data.batteryVoltage - 10) / (12 - 10)) * 100;
+    final double batteryPercentage = ((data.batteryVoltage - 9.0) / (12.0 - 9.0)) * 100;
     final int clampedBattery = batteryPercentage.clamp(0.0, 100.0).toInt();
 
     return Column(children: [
@@ -640,7 +639,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: MetricCard(
-              title: 'Kelembapan Udara',
+              title: 'Kelembapan Udara',  
               value: data.kelembapan.toStringAsFixed(0),
               unit: '%',
               icon: Icons.water_drop_rounded,

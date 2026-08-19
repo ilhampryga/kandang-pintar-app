@@ -62,15 +62,38 @@ class FirebaseService {
       fanSpeedRpm: fanSpeed,
       lampuMenyala: lampuStatus,
       timestamp: DateTime.tryParse(s['timestamp']?.toString() ?? '') ?? DateTime.now(),
-      batteryVoltage: _d(s['battery_voltage_v']),
-      batteryCurrent: _d(s['battery_current_ma']),
-      solarCurrent: _d(s['solar_current_ma']),
-      solarVoltage: _d(s['solar_voltage_v']),
+      batteryVoltage: _d(s['battery_voltage_v']).abs(),
+      batteryCurrent: _d(s['battery_current_ma']).abs(),
+      solarCurrent: _d(s['solar_current_ma']).abs(),
+      solarVoltage: _d(s['solar_voltage_v']).abs(),
     );
+  }
+
+  // ─── Daily Log Cleanup ─────────────────────────────────────────────────────
+  static Future<void> moveOldDailyLogsToHistory() async {
+    final today = _dateStr(DateTime.now());
+
+    Future<void> processNode(String path) async {
+      final logRef = _db.ref('$path/daily_log');
+      final snap = await logRef.get();
+      if (snap.exists && snap.value != null) {
+        final data = Map<String, dynamic>.from(snap.value as Map);
+        for (final dateKey in data.keys) {
+          if (dateKey != today) {
+            await _db.ref('$path/history/$dateKey').update(Map<String, dynamic>.from(data[dateKey] as Map));
+            await logRef.child(dateKey).remove();
+          }
+        }
+      }
+    }
+
+    await processNode('sensor_data');
+    await processNode('fuzzy_result');
   }
 
   // ─── Chart data ───────────────────────────────────────────────────────────
   Future<SensorHistory> getChartData({DateTimeRange? range}) async {
+    await moveOldDailyLogsToHistory();
     final List<String> dates;
     final bool useHistory;
     if (range == null) {
@@ -93,6 +116,8 @@ class FirebaseService {
     final fanSpeed = <double>[];
     final fanStatus = <String>[];
     final labels = <String>[];
+    final solarC = <double>[];
+    final lampS = <bool>[];
 
     for (final date in dates) {
       final sensorRef = useHistory ? _sensorHistory(date) : _sensorDailyLog(date);
@@ -113,6 +138,7 @@ class FirebaseService {
           tandon.add(_d(d['water_level']));
           apiH.add(d['fire_sensor'] == true);
           apiStatus.add(d['fire_status']?.toString() ?? 'Aman');
+          solarC.add(_d(d['solar_current_ma']).abs());
           final ts = DateTime.tryParse(d['timestamp']?.toString() ?? '');
           labels.add(ts != null
               ? '${ts.hour.toString().padLeft(2,'0')}.${ts.minute.toString().padLeft(2,'0')}'
@@ -128,6 +154,7 @@ class FirebaseService {
           final d = Map<String, dynamic>.from(entry.value as Map);
           fanSpeed.add(_d(d['fan_speed']));
           fanStatus.add(_capitalize(d['fan_speed_status']?.toString() ?? '-'));
+          lampS.add(d['lamp_status'] == true || d['lampu_status'] == true);
         }
       }
     }
@@ -143,6 +170,8 @@ class FirebaseService {
       apiStatusHistory: apiStatus,
       fanSpeedHistory: fanSpeed,
       fanStatusHistory: fanStatus,
+      solarCurrentHistory: solarC,
+      lampStatusHistory: lampS,
       labels: labels,
     );
   }

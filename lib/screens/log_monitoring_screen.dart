@@ -20,14 +20,16 @@ class _LogMonitoringScreenState extends State<LogMonitoringScreen> {
   // null = tampilkan semua; 0-5 = tampilkan hanya grafik yang dipilih
   int? _selectedFilter;
 
-  static const _labels = ['Suhu', 'Kelembapan', 'Amonia', 'Tandon', 'Api', 'Kipas'];
+  static const _labels = ['Suhu', 'Kelembapan', 'Amonia', 'Tandon', 'Api', 'Kipas', 'Surya', 'Lampu'];
   static const _icons = [
     Icons.thermostat_rounded, Icons.water_drop_rounded, Icons.science_rounded,
     Icons.water_rounded, Icons.local_fire_department_rounded, Icons.air_rounded,
+    Icons.solar_power_rounded, Icons.lightbulb_rounded,
   ];
   static const _colors = [
     Color.fromARGB(255, 119, 214, 31), Color(0xFF1565C0), Color(0xFFE65100),
     Color(0xFF1976D2), Color(0xFFBF360C), Color(0xFF00897B),
+    Color(0xFFFF9800), Color(0xFFFFB300),
   ];
 
   @override
@@ -243,6 +245,22 @@ class _LogMonitoringScreenState extends State<LogMonitoringScreen> {
                               staticMinY: 0,
                               staticMaxY: 100,
                             ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (_show(6)) ...[
+                            LineChartCard(
+                              title: 'Grafik Arus Surya (mA)',
+                              icon: Icons.solar_power_rounded,
+                              lineColor: const Color(0xFFFF9800),
+                              data: _history.solarCurrentHistory.isEmpty
+                                  ? [0, 0] : _history.solarCurrentHistory,
+                              labels: _history.labels,
+                              yUnit: 'mA',
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (_show(7)) ...[
+                            _lampStatusCard(),
                             const SizedBox(height: 16),
                           ],
                         ],
@@ -467,6 +485,94 @@ class _LogMonitoringScreenState extends State<LogMonitoringScreen> {
                             color: isAman
                                 ? AppColors.statusNormal
                                 : AppColors.statusWarning,
+                          )),
+                    ]),
+                  ),
+                ),
+              ]),
+            );
+          })),
+      ]),
+    );
+  }
+
+  Widget _lampStatusCard() {
+    final lamp = _history.lampStatusHistory;
+    final lbl = _history.labels;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.cardBorder),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2))
+        ],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [
+          Icon(Icons.lightbulb_rounded,
+              size: 18, color: Color(0xFFFFB300)),
+          SizedBox(width: 8),
+          Text('Status Lampu',
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary)),
+        ]),
+        const SizedBox(height: 14),
+        if (lamp.isEmpty)
+          const Text('Tidak ada data',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12))
+        else
+          Column(children: List.generate(lamp.length, (i) {
+            final isOn = lamp[i];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(children: [
+                Text(
+                  i < lbl.length ? lbl[i] : '-',
+                  style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: isOn
+                          ? AppColors.statusNormal.withValues(alpha: 0.12)
+                          : AppColors.textMuted.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                          color: isOn
+                              ? AppColors.statusNormal.withValues(alpha: 0.3)
+                              : AppColors.cardBorder),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(children: [
+                      Icon(
+                        isOn ? Icons.lightbulb_rounded : Icons.lightbulb_outline_rounded,
+                        size: 14,
+                        color: isOn
+                            ? AppColors.statusNormal
+                            : AppColors.textMuted,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(isOn ? 'ON' : 'OFF',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isOn
+                                ? AppColors.statusNormal
+                                : AppColors.textMuted,
                           )),
                     ]),
                   ),

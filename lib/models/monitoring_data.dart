@@ -52,6 +52,9 @@ class SensorHistory {
   final List<String> fanStatusHistory;
   final List<String> labels;
 
+  final List<double> solarCurrentHistory;
+  final List<bool> lampStatusHistory;
+
   const SensorHistory({
     required this.suhuHistory,
     required this.kelembapanHistory,
@@ -62,6 +65,8 @@ class SensorHistory {
     this.apiStatusHistory = const [],
     this.fanSpeedHistory = const [],
     this.fanStatusHistory = const [],
+    this.solarCurrentHistory = const [],
+    this.lampStatusHistory = const [],
   });
 
   factory SensorHistory.empty() => const SensorHistory(
